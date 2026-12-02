@@ -10,3 +10,5 @@ Si reemplazas una web anterior, elimina los archivos antiguos del servidor y vac
 
 Vista previa de WhatsApp: se añadió assets/preview-whatsapp.jpg y metadatos Open Graph/Twitter Card.
 Si WhatsApp mantiene una vista previa antigua, esperar unos minutos o volver a compartir tras actualizar el hosting.
+
+Las fotografías de la portada y de la primera pantalla de invitación cambian automáticamente cada 2 segundos, con precarga de fotos siguientes.

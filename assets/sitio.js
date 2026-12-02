@@ -1,15 +1,68 @@
 (()=>{'use strict';
 const GRADUADOS=["Abdhel", "Abigail", "Adriano", "Agustín", "Aldo", "Alondra", "Cristo", "Danelly", "Francesca", "Francisco", "Gabriel", "Gianella", "Gretchen", "Macarena", "Maia", "Matheo", "Mathias", "Mauricio", "Misael", "Nayra", "Patricio", "Rafael", "Renato", "Santiago", "Silvana", "Valentino", "Vasco", "Zoe"];
 const stage=document.getElementById('stage');
-if(stage && PHOTOS.length){
-  let current=0;
-  const entries=PHOTOS.map((p,i)=>{let fig=document.createElement('figure');fig.className=i===0?'active':'';let img=document.createElement('img');img.src=p.file;img.alt=p.title;img.decoding='async';img.loading=i<3?'eager':'lazy';if(i===0)img.fetchPriority='high';fig.appendChild(img);stage.appendChild(fig);return fig});
+if(stage && Array.isArray(PHOTOS) && PHOTOS.length){
+  // Two-layer slideshow: load a photo fully before fading to it.
+  // Do not disable the slideshow for reduced-motion devices: only remove fade animation.
+  stage.innerHTML='';
+  stage.classList.add('slideshow-fixed');
+  const panels=[0,1].map(n=>{
+    const img=document.createElement('img');
+    img.className='slideshow-photo'+(n===0?' visible':'');
+    img.alt='Fotografía de la promoción';
+    img.decoding='async';
+    img.loading='eager';
+    img.draggable=false;
+    stage.appendChild(img);
+    return img;
+  });
+  let current=0, front=0, cycle=null, busy=false;
   const counter=document.getElementById('counter');
-  const render=()=>{if(counter)counter.textContent=String(current+1).padStart(2,'0')+' / '+entries.length};
-  render();let timer;
-  function next(){entries[current].classList.remove('active');current=(current+1)%entries.length;entries[current].classList.add('active');render();}
-  function start(){clearInterval(timer);if(!document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(next,4200)}
-  start();document.addEventListener('visibilitychange',start);
+  const label=()=>{if(counter)counter.textContent=String(current+1).padStart(2,'0')+' / '+PHOTOS.length;};
+  function testImage(url){return new Promise(resolve=>{
+    const im=new Image();
+    im.onload=()=>resolve(true);
+    im.onerror=()=>resolve(false);
+    im.src=url;
+    if(im.complete && im.naturalWidth>0)resolve(true);
+  });}
+  const showFirst=()=>{
+    panels[0].src=PHOTOS[0].file;
+    panels[0].alt=PHOTOS[0].title;
+    label();
+  };
+  showFirst();
+  let initialFails=0;
+  panels[0].addEventListener('error',()=>{
+    if(initialFails++>=PHOTOS.length-1)return;
+    current=(current+1)%PHOTOS.length;
+    panels[0].src=PHOTOS[current].file;
+    panels[0].alt=PHOTOS[current].title;
+    label();
+  });
+  async function next(){
+    if(busy || document.hidden)return;
+    busy=true;
+    let index=(current+1)%PHOTOS.length, found=false;
+    for(let i=0;i<PHOTOS.length;i++){
+      if(await testImage(PHOTOS[index].file)){found=true;break;}
+      index=(index+1)%PHOTOS.length;
+    }
+    if(found && !document.hidden){
+      const back=1-front;
+      panels[back].src=PHOTOS[index].file;
+      panels[back].alt=PHOTOS[index].title;
+      panels[back].classList.add('visible');
+      panels[front].classList.remove('visible');
+      front=back;
+      current=index;
+      label();
+    }
+    busy=false;
+  }
+  cycle=setInterval(next,2000);
+  window.addEventListener('pageshow',()=>{if(!cycle)cycle=setInterval(next,2000);});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)next();});
 }
 const audio=document.getElementById('audio');
 const musicButtons=[document.getElementById('music'),document.getElementById('floatingMusic')].filter(Boolean);
