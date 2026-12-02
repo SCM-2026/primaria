@@ -7,3 +7,6 @@ Lista: conserva los 28 nombres de graduados confirmados anteriormente; NO se asi
 Audio y escudo se distribuyen como archivos locales.
 Pantalla completa: tocar el control “Pantalla completa”; por seguridad los navegadores requieren interacción. Safari para iPhone no admite pantalla completa de documentos HTML: usar Compartir > Añadir a pantalla de inicio.
 Si reemplazas una web anterior, elimina los archivos antiguos del servidor y vacía la caché del navegador para no ver fotos anteriores.
+
+Vista previa de WhatsApp: se añadió assets/preview-whatsapp.jpg y metadatos Open Graph/Twitter Card.
+Si WhatsApp mantiene una vista previa antigua, esperar unos minutos o volver a compartir tras actualizar el hosting.
